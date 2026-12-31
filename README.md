@@ -2,18 +2,20 @@
 
 **A Hierarchical Adaptive Fuzzy Rule-Memory Network for Urban Traffic Trend Cognition**
 
-This repository provides selected code examples, key experimental settings and data references for AdaFRMNet. It does not include the complete training pipeline, model weights or datasets.
+## Quick start
 
-## Run the example
+Use Python 3.10 or later and PyTorch 2.x. No GPU, external data or model checkpoint is needed.
 
-With Python 3.10+ and PyTorch 2.x installed, run `python example.py`. A CPU is sufficient. The example uses synthetic tensors and checks two operations:
+```bash
+python -m pip install torch
+python example.py
+```
 
-- **Selective memory.** For each rule group, the recurrence retains part of the previous activation sum and adds the current activation weighted by its write gate. Dividing by the accumulated mass gives a weighted mean. The example checks this update against explicit historical weights.
-- **Elliptical neighborhood.** The location score decreases from the center to the boundary of an ellipse. The example normalizes the scores of four candidate cells. These weights describe location alone, not the final contributions to a forecast.
+The script generates traffic flows for a target cell and four neighbors. It computes elliptical location weights, updates rule memory, fits fuzzy linear consequents on earlier windows and estimates the next 12 steps on held-out windows. It checks that historical weights recover the memory readout. The printed history index and location weights describe the memory and geometry, respectively.
 
-The example supplies the controls and geometry directly. Its output illustrates the operations and does not reproduce the paper's evaluation scores.
+This minimal demonstration uses a single flow channel, fixed geometry, a simple gate and a ridge fit. The full hierarchical model, Mamba training pipeline and trained weights are not distributed here. Synthetic errors are for checking the program only.
 
-## Key settings
+## Key settings from the paper
 
 All datasets use half-hour intervals and a 12-step horizon. The model uses nine lower groups per flow direction, nine upper groups, three memory states per group and nine neighboring flow combinations per upper group. The Mamba width and state dimension are 96 and 16. The optimizer is AdamW with a learning rate of 0.001, batch size 256 and seed 20260907.
 
